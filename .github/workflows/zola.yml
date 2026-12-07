@@ -19,8 +19,11 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v6.0.1
-        with:
-          submodules: true
+
+      # Local images must use the shortcode so the build emits resized WebP
+      # variants instead of shipping multi-megabyte originals.
+      - name: check content
+        run: ./scripts/check-content.sh
 
       - name: Build Zola + upload Pages artifact
         uses: getzola/github-pages@066755243e69f508fd1a74739fbf1a65f656c790

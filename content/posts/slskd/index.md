@@ -26,7 +26,7 @@ I started by forking the repository, cloning my fork, and creating a new branch 
 
 I know that this filter is on the frontend only because of how searches work with Slskd. Your search is performed fully before you have the opportunity to apply any filters, which implies that the filter is not passed to the Soulseek backend. We are just filtering all results that were returned by the backend. Taking a look at the repository's layout, I can see that the frontend code is in `src/web`, and after a bit of poking around I was able to find the file where the filters are applied.
 
-![](./1.png)
+{{ image(src="1.png", alt="") }}
 
 The filter you enter in the web UI is simply passed to the code as a string:
 ```javascript
@@ -38,7 +38,7 @@ const filters = parseFiltersFromString(resultFilters);
 
 I can tell that resultFilters is being defined, but I am not sure what exactly `useState` does, so I view the function signature:
 
-![](./2.png)
+{{ image(src="2.png", alt="") }}
 
 Okay, makes sense, and gives me an idea; if I can get a string value from the config file into JavaScript, I can use that value to set the default filter here. Let's test that theory by making a simple change:
 ```javascript
@@ -47,7 +47,7 @@ const [resultFilters, setResultFilters] = useState('test filter');
 
 We can now build the Docker image, launch the app, make a search, and see if there is a preapplied filter saying "test filter".
 
-![](./5.png)
+{{ image(src="5.png", alt="") }}
 
 It works!
 
@@ -65,7 +65,7 @@ This confused me; [Window](https://developer.mozilla.org/en-US/docs/Web/API/Wind
 
 I search for `urlBase` throughout all files in the project and notice this section in `Program.cs` in the backend code:
 
-![](./3.png)
+{{ image(src="3.png", alt="") }}
 
 Then I notice the following line:
 ```cs
@@ -81,7 +81,7 @@ var urlBase = OptionsAtStartup.Web.UrlBase;
 
 Now I need to follow this `OptionsAtStartup.Web` object, so I search for its declaration:
 
-![](./4.png)
+{{ image(src="4.png", alt="") }}
 
 It contains the following useful information:
 
@@ -192,7 +192,7 @@ web:
 
 Now let's see if that worked...
 
-![](./5.png)
+{{ image(src="5.png", alt="") }}
 
 It did not. Okay, reading from the config file is not working, but does it work if we set the value as an environment variable? Recall that this is one of the ways the configuration values can be set as we learned earlier. I will test this by setting the environment variable in my `docker-compose.yml`:
 
@@ -203,15 +203,15 @@ environment:
 
 This works properly:
 
-![](./7.png)
+{{ image(src="7.png", alt="") }}
 
 Strange. At this point, I turned on debug mode so I could see the config as Docker sees it:
 
-![](./8.png)
+{{ image(src="8.png", alt="") }}
 
 Values that are set show `(YamlConfigurationProvider for 'slskd.yml' (Optional))`, but the search filter value does not show that. I double checked everything and realized that it was a naming issue; in `Options.cs` I had called this `SearchFilter`, but in  the config file I called it `default_filter`. I do not know the specifics, but I guess to match values from the YAML file, .NET turns their keys into strings with underscores/dashes removed and compares them to the variable name, case insensitive. So I just had to change the value in the YAML file to `search_filter`. Now it works!
 
-![](./9.png)
+{{ image(src="9.png", alt="") }}
 
 # Conclusion
 

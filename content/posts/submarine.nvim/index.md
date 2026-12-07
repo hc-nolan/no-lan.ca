@@ -64,9 +64,9 @@ At first I thought I might be able to simply pass a module and function name to 
 
 {{ image(src='./6.png', alt='Screenshot of Lua documentation for debug.getinfo') }}
 
-Part of the info it returns is the file where the function is defined, and the line on which it is defined. So, instead of having to write anything or have our actual cursor anywhere, we can just use the actual file where the function exists already.
+Part of the info it returns is the file where the function is defined, and the line on which it is defined. So, instead of having to write anything or have a cursor anywhere, we can just use the file where the function already exists.
 
-My next question was how to determine all functions exported by a module - thich is [easily done by using pairs()](https://stackoverflow.com/a/37310201). Now we have everything for a super basic proof of concept.
+My next question was how to determine all functions exported by a module - which is [easily done by using pairs()](https://stackoverflow.com/a/37310201). Now we have everything for a super basic proof of concept.
 
 Snacks is my picker of choice, so it is the one I implemented into the plugin. For the initial proof of concept I just did something like this:
 

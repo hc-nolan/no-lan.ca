@@ -20,7 +20,7 @@ TURN is an extension of STUN. There are two major limitations inherent to STUN t
 - It is UDP only. What do we do if we can't establish a UDP connection with our peer?
 - The public IP seen by the STUN server may be different from the public IP seen by the desired peer, thanks to NAT.
 
-![](./STUN.png)
+{{ image(src="STUN.png", alt="") }}
 
 I'll skip the details here, but [this is a good post](https://developer.liveswitch.io/liveswitch-server/guides/what-are-stun-turn-and-ice.html) to learn more.
 
@@ -32,7 +32,7 @@ An identity provider is the thing that enables Single Sign-On (SSO), or using on
 
 IdPs make managing and auditing users and their access much simpler. NetBird integrates with an IdP to allow users to sign into the VPN and services.
 
-![](./Pasted%20image%2020250803172659.png)
+{{ image(src="Pasted image 20250803172659.png", alt="") }}
 
 - From *[How NetBird Works](https://docs.netbird.io/about-netbird/how-netbird-works)*
 ## Prep
@@ -41,36 +41,36 @@ I will be using an Ubuntu Server VM to host everything. Nothing special is requi
 
 First, I'll set a permanent DHCP lease for this host. There would be nothing stopping me from just using a temporary one, but I prefer to give server hosts static IPs that will never change.
 
-![](Pasted%20image%2020250803160102.png)
+{{ image(src="Pasted image 20250803160102.png", alt="") }}
 
 Before doing anything else, I am going to create a category for any firewall rules related to NetBird.
-![](Pasted%20image%2020250803160849.png)
+{{ image(src="Pasted image 20250803160849.png", alt="") }}
 
 Next I'll head into `Firewall > Aliases` and create a host alias for this IP.
 
-![](Pasted%20image%2020250803153116.png)
+{{ image(src="Pasted image 20250803153116.png", alt="") }}
 
 ### DNS Records
 This VM needs to be reachable via the Internet. I use OPNsense's Caddy plugin for dynamic DNS, so I don't need to go into my DNS provider at all; I just go to `Services > Caddy > Reverse Proxy` and create a new subdomain.
 
-![](Pasted%20image%2020250803160423.png)
+{{ image(src="Pasted image 20250803160423.png", alt="") }}
 
 When I apply the change, Caddy will automatically create the DNS records for me at my provider via their API. It then will check my current public IP once every 5 minutes and update the DNS records if anything has changed.
 
 I will also create an A record in Unbound, my DNS server of choice, for `netbird.hnolan.ca`. If the DNS query is coming from the LAN, we can just resolve it locally as the VM's IP.
 
-![](Pasted%20image%2020250803162153.png)
+{{ image(src="Pasted image 20250803162153.png", alt="") }}
 
 ### Ports
 Our VM also needs various ports to be forwarded. The easiest way to this is to head back to `Firewall > Alias` and create two new port aliases, one for the TCP ports and one for UDP.
 
-![](Pasted%20image%2020250803153142.png)
+{{ image(src="Pasted image 20250803153142.png", alt="") }}
 
-![](Pasted%20image%2020250803153157.png)
+{{ image(src="Pasted image 20250803153157.png", alt="") }}
 
 Now, we need to forward these ports in `Firewall > NAT > Port Forward`.
 
-![](Pasted%20image%2020250803160751.png)
+{{ image(src="Pasted image 20250803160751.png", alt="") }}
 
 # Initial installation and configuration
 
@@ -99,41 +99,41 @@ The documentation references an onboarding guide that you don't get in the selfh
 
 First, we need to create a Setup Key. Copy it into a file because you will need it for the OPNsense plugin.
 
-![](Pasted%20image%2020250803161136.png)
+{{ image(src="Pasted image 20250803161136.png", alt="") }}
 
 Then we create a network for your LAN, and a resource inside that network for our LAN subnet.
 
-![](Pasted%20image%2020250803161226.png)
+{{ image(src="Pasted image 20250803161226.png", alt="") }}
 
 Now, I'd rather log in with a user other than the default admin one. To create a new user, we need to first go to the Zitadel web UI at  `netbird.your_domain.ca/ui/console` and log in with our admin account credentials. Then, we navigate to the Users tab and create a new user.
 
 Because we did not set up SMTP beforehand, we won't be able to follow the normal email registration, which is fine - but we can set up SMTP to allow users to register via email if desired.
 
-![](Pasted%20image%2020250803161508.png)
+{{ image(src="Pasted image 20250803161508.png", alt="") }}
 
 Now go back to the NetBird UI in and sign in as the new user (if you don't sign into NetBird, the user won't show in the NetBird UI). By default, our user will not have many permissions, so log out and back into the admin account.
 
 I will my user's role to Admin so I can use it rather than the actual admin account. After, we'll click on the user to see their details and create a new group called "Users".
 
-![](Pasted%20image%2020250803144927.png)
+{{ image(src="Pasted image 20250803144927.png", alt="") }}
 
 Next, we will create an access policy so that authenticated users can access our LAN subnet, from the `Access Control > Policies` menu.
 
-![](Pasted%20image%2020250803145011.png)
+{{ image(src="Pasted image 20250803145011.png", alt="") }}
 
 Now, we could technically connect peers to our LAN already with this setup, but we wouldn't have working DNS. So, we need to go to `DNS > Nameservers` and configure a DNS provider. I am Canadian, so I use CIRA's free DNS service.
 
-![](Pasted%20image%2020250803145313.png)
+{{ image(src="Pasted image 20250803145313.png", alt="") }}
 
 I will also be creating a second nameserver to resolve my LAN DNS records. For instance, I'd like to be able to SSH into my desktop with `ssh desk`, which requires `desk.hnolan.ca` to resolve.
 
 For this, I set the nameserver IP to OPNsense's LAN IP, which is running Unbound to resolve these names.
 
-![](Pasted%20image%2020250803145449.png)
+{{ image(src="Pasted image 20250803145449.png", alt="") }}
 
 Then set the match domain:
 
-![](Pasted%20image%2020250803145510.png)
+{{ image(src="Pasted image 20250803145510.png", alt="") }}
 
 # Configuring Clients
 ## OPNsense Plugin
@@ -142,17 +142,17 @@ My router runs OPNsense and I'd like it to be the gateway into my LAN for all VP
 
 At first, I couldn't tell if there was OPNsense/BSD support; neither show as options in the GUI. However, I was able to find [this pull request](https://github.com/netbirdio/docs/pull/404/files) giving the documentation to set up the NetBird OPNsense plugin. First I had to switch OPNsense to the development branch and perform a few updates, but once updated to 26.1.a_83, I was able to install the `os-netbird` plugin like any other OPNsense plugin.
 
-![](Pasted%20image%2020250803162359.png)
+{{ image(src="Pasted image 20250803162359.png", alt="") }}
 
 However, this is where I ran into a hiccup. I could not get the NetBird service to start; there were no errors in the log, just nothing happening at all. I was able to find [the relevant GitHub issue](https://github.com/opnsense/plugins/issues/4853) and saw that a [fix](https://github.com/opnsense/plugins/pull/4855) had been merged already, but I guess it's not in the latest dev release yet at the time of writing, so I had to apply the change myself. Thankfully it was just changing one line in  `/usr/local/opnsense/service/templates/OPNsense/NetBird/netbird` and running `configctl template reload OPNsense/NetBird` to regenerate the template. After this, it launched without issue. We can now go to `VPN > NetBird > Settings` and enable NetBird; then `VPN > NetBird > Authentication` to paste in our Setup Key and management URL. The connection should succeed.
 
 We now have a new `wt0` interface for NetBird. Go to `Interfaces > Assignments` and make sure the interface is assigned.
 
-![](Pasted%20image%2020250803162636.png)
+{{ image(src="Pasted image 20250803162636.png", alt="") }}
 
 Finally, go to `Firewall > Rules > NetBird` and create a rule to allow inbound NetBird traffic.
 
-![](Pasted%20image%2020250803162819.png)
+{{ image(src="Pasted image 20250803162819.png", alt="") }}
 
 ## Client Access
 
@@ -162,7 +162,7 @@ Now everything pretty much works, but if you're like me you have ACLs set up for
 
 I use Caddy on OPNsense to reverse proxy all of the connections, so controlling access is very easy.
 
-![](Pasted%20image%2020250803151729.png)
+{{ image(src="Pasted image 20250803151729.png", alt="") }}
 
 Now everything works!
 
