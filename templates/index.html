@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+{{ section.content | safe }}
+
+{% set posts = get_section(path="posts/_index.md") %}
+{% if posts.pages %}
+<section class="recent">
+  <h2 class="recent-label">recent posts</h2>
+  <ul class="posts">
+    {% for page in posts.pages | slice(end=5) %}
+    <li>
+      <a href="{{ page.permalink }}">{{ page.title }}</a>
+      {% if page.date %}<time datetime="{{ page.date }}">{{ page.date | date(format='%Y-%m-%d') }}</time>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="more"><a href="{{ posts.permalink }}">all posts</a></p>
+</section>
+{% endif %}
+{% endblock content %}

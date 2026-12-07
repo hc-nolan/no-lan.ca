@@ -1,0 +1,43 @@
+{# Responsive colocated images.
+   {{ image(src="1.png", alt="…") }}
+
+   Emits a WebP variant capped at 1600px wide (never upscaled) plus a 640px
+   variant for phones. Zola writes the encoded files to static/processed_images/
+   and reuses them across builds; that directory is a build cache and is
+   gitignored. #}
+
+{% set rel = page.relative_path %}
+{% set parts = rel | split(pat="/") %}
+{% set fname = parts | last %}
+{% if rel is ending_with("index.md") %}
+  {% set dir = rel | replace(from="index.md", to="") %}
+{% else %}
+  {% set dir = rel | replace(from=fname, to="") %}
+{% endif %}
+{% set src_clean = src | replace(from="%20", to=" ") | trim_start_matches(pat="./") %}
+{% set source = dir ~ src_clean %}
+
+{# One metadata read gives us the original width without encoding anything. #}
+{% set meta = get_image_metadata(path=source) %}
+{% set ow = meta.width %}
+
+{% if ow > 1600 %}
+  {% set big = resize_image(path=source, width=1600, op="fit_width", format="webp", quality=85) %}
+{% elif ow > 1152 %}
+  {% set big = resize_image(path=source, width=1152, op="fit_width", format="webp", quality=85) %}
+{% elif ow > 700 %}
+  {% set big = resize_image(path=source, width=700, op="fit_width", format="webp", quality=85) %}
+{% else %}
+  {% set big = resize_image(path=source, width=ow, op="fit_width", format="webp", quality=85) %}
+{% endif %}
+
+{% set_global small_src = "" %}
+{% if ow > 700 %}
+  {% set small = resize_image(path=source, width=640, op="fit_width", format="webp", quality=80) %}
+  {% set_global small_src = small.url ~ " 640w, " %}
+{% endif %}
+
+<img src="{{ big.url }}"
+  {%- if small_src %} srcset="{{ small_src }}{{ big.url }} {{ big.width }}w" sizes="(max-width: 40rem) 100vw, 36rem"{% endif %}
+  width="{{ big.width }}" height="{{ big.height }}"
+  alt="{{ alt | default(value='') }}" loading="lazy" decoding="async">
