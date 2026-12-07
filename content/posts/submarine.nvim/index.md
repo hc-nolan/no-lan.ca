@@ -2,6 +2,7 @@
 date: '2026-05-24T12:32:00-04:00'
 draft: false
 title: 'submarine.nvim'
+description: "Writing my first Neovim plugin: how submarine.nvim inspects Lua modules through the LSP."
 ---
 
 [Neovim](https://neovim.io/) has been my preferred text editor for a few years now. Last year, I started contributing to various plugins that I had been using. This year, I decided it was time to try out writing a plugin of my own.
@@ -9,7 +10,7 @@ title: 'submarine.nvim'
 Introducing: [submarine.nvim](https://github.com/hc-nolan/submarine.nvim)
 <!--more-->
 
-# What's it do?
+## What's it do?
 
 Submarine provides a deep dive into the Lua modules in your Neovim runtime.
 
@@ -21,7 +22,7 @@ When you first open the picker, all loaded modules will be displayed - this will
 
 After selecting the module, you can view the functions exported by that module and their docstrings.
 
-## Why?
+### Why?
 
 The idea for the plugin came one night after I added [Gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim) to my config. I was tabbing through the autocompletions for `:Gitsigns` to see what the plugin could do, and thought about how it would be nice if I could see the LSP definitions for the available functions so I can see what they do and what arguments they require, instead of having to open the help pages or the repo itself.
 
@@ -31,7 +32,7 @@ Furthermore, pickers like [Snacks](https://github.com/folke/snacks.nvim) and [Te
 
 The name *submarine* came from the idea of a periscope poking out of the water, resembling how the plugin provides a view into the Neovim runtime that you'd normally have to go elsewhere to see.
 
-# Building it
+## Building it
 
 I rely on LSP definitions pretty much every time I code. For the uninitiated, pressing `<S-k>` on a symbol will pull up the definition of that symbol.
 
@@ -127,7 +128,7 @@ Once I had the initial problem solved, I then just needed to figure out how to g
 
 This was the final piece of the puzzle; the rest was just adding a first Snacks picker to select the module, with a callback to open the picker for the functions of that module.
 
-## Why no docs?
+### Why no docs?
 
 I ran into one bug that took a while to figure out after everything was pretty much working and ready.
 

@@ -1,5 +1,6 @@
 +++
 title = "Home"
+description = "Hayden Nolan, security engineer at eSentire. Writing about homelabs, development, and security."
 +++
 
 # About me

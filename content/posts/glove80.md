@@ -2,13 +2,14 @@
 date: '2025-07-21T18:24:55-04:00'
 draft: false
 title: 'Glove80'
+description: "Why I moved from an Alice-layout keyboard to a Glove80, and my first impressions after 48 hours of split ergonomic typing."
 ---
 
 If this doesn't solve my wrist pain, at least I have something new to be annoyingly nerdy about.
 
 <!--more-->
 
-## My Ergonomic Journey
+### My Ergonomic Journey
 
 Since my IT career began about 5 years ago, I've experienced extensive wrist pain due to prior injuries from [skateboarding](https://www.youtube.com/watch?v=ajn_cyjzj6s) in my youth. Making things worse, I have a ganglion cyst in my left wrist that slightly inhibits mobility. I've been interested in ergonomic keyboards for years, but I was always afraid of having to adjust the way I type, and concerned that I'd end up with a $500+ paperweight.
 
@@ -19,7 +20,7 @@ Roughly a year ago I took my first foray into a more ergonomic typing experience
 
 Once I'd fully adjusted to the V10 Max, I decided it was time to go for the real thing. This was followed by a period of ~6 months of indecision and research; dozens of bookmarks, tens of hours of YouTube videos, sitting at the checkout window debating whether to click *Pay Now*... Finally, I had a day at work where I had so much pain in my wrist that I had to stop typing with my left hand for a while and put ice on it. That was the day that I decided to make up my mind. The other main candidate apart from the Glove80 was the [Advantage360](https://kinesis-ergo.com/shop/adv360pro/), but coming in at $860CAD before tax, it's over $300 more expensive.
 
-## The First 48
+### The First 48
 
 I have now had the Glove80 for just over 48 hours. Here are my first impressions:
 

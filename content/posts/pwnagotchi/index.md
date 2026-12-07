@@ -2,6 +2,7 @@
 date = '2024-03-30T14:25:55-04:00'
 draft = false
 title = 'Pwnagotchi 101'
+description = "Building a Pwnagotchi on a Raspberry Pi Zero W, and what the official guide gets wrong."
 +++
 
 Pwnagotchi is a neat little tool that you carry around with you as it captures WPA handshakes, which can later be cracked to recover the password. I decided I wanted to build one and learn more about WPA and its security flaws, and that's what I'll cover in this post.
@@ -11,7 +12,7 @@ To avoid having to type "pwnagotchi" a bunch of times, from hereon I'll refer to
 
 Note: the creator of Pwnagotchi is a controversial figure and this post is not an endorsement of them as an individual or any of their beliefs. Nonetheless, the Pwnagotchi project is interesting from a technical perspective.
 
-## Requirements
+### Requirements
 This isn't really a guide, but if you want to follow along on your own, here is what you will need:
 
 - A Raspberry Pi Zero W (if you want to avoid soldering, get a "WH" model which comes with the headers pre-soldered on)
@@ -22,7 +23,7 @@ This isn't really a guide, but if you want to follow along on your own, here is 
 - Case for the pwny. This is technically optional - at the time of writing this, mine hasn't arrived yet. There are tons you can find on Amazon, Etsy, Ebay, etc. I bought [this one](https://www.etsy.com/ca/listing/1579276368/pwnagotchi-3d-printed-case-many-styles).
 - A bare-metal Linux installation (you can use Windows or MacOS, but they are not covered in this post)
 
-## So what *is* a pwny really?
+### So what *is* a pwny really?
 From the GitHub repo:
 > *Pwnagotchi is an A2C-based "AI" leveraging bettercap that learns from its surrounding Wi-Fi environment to maximize the crackable WPA key material it captures (either passively, or by performing authentication and association attacks). This material is collected as PCAP files containing any form of handshake supported by hashcat, including PMKIDs, full and half WPA handshakes.*
 
@@ -40,7 +41,7 @@ From the GitHub repo:
 
 So basically we have an RL model using Bettercap to grab WPA handshakes, and over time it'll get better at grabbing these handshakes. I'll talk more about how the actual attacks work later in the post.
 
-### How does it actually get better at capturing?
+#### How does it actually get better at capturing?
 - The Pwny's core algorithm can be summarized as:
 ```python
 # main loop
@@ -64,8 +65,8 @@ There are a number of parameters used by the algorithm, which can be found in yo
 Each iteration of the main loop is an epoch. After each epoch, a score representing how well the parameters performed, known as the *reward*, is computed by [reward.py](https://github.com/evilsocket/pwnagotchi/blob/master/pwnagotchi/ai/reward.py). Over time, the AI learns which parameters perform well for any given situation, and tries to change the parameters to maximize the reward value.
 
 
-## Build Process
-### Preparing the SD Card
+### Build Process
+#### Preparing the SD Card
 The first important thing to note is that the official guide at [https://pwnagotchi.ai](https://pwnagotchi.ai) is outdated. If you follow it, your pwny will not be functional - trust me, I tried. First of all, the official Pwnagotchi repo is no longer maintained by the creator and is years old at this point. The current generation of Waveshare displays are not compatible with this repo without adding the relevant dependencies. Instead of figuring that out yourself, use jayofelony's updated, community-run repo [here](https://github.com/jayofelony/pwnagotchi). You can still follow the official guide, but use the image from jayofelony's repo, not the official one.
 
 Start by [downloading the latest OS image release](https://github.com/jayofelony/pwnagotchi/releases). Extract it, then flash it to your SD card. You can use any imaging tool you like, but I prefer [Rufus](https://rufus.ie/en/).
@@ -85,7 +86,7 @@ Note: if you have a Waveshare v3, change the 4th line to `"waveshare_3"`.
 
 Now that our SD card is prepared, let's assemble the parts.
 
-### Assembly
+#### Assembly
 
 {{ image(src="4032-3024-max.jpg", alt="Base parts") }}
 
@@ -100,11 +101,11 @@ Then simply screw in the screws that came with the battery. You will now have so
 
 Now we just have to carefully slide the Waveshare down onto the header pins on the Pi0. Be careful not to bend the pins, but firm enough that the Waveshare is pushed down all the way.
 
-{{ image(src="4032-3024-max-1.jpg", alt="alt text") }}
+{{ image(src="4032-3024-max-1.jpg", alt="Side view of the assembly with the Waveshare display slid down onto the Pi Zero's header pins.") }}
 
-{{ image(src="4032-3024-max-1-1.jpg", alt="alt text") }}
+{{ image(src="4032-3024-max-1-1.jpg", alt="The same stack from a slightly different angle, screen seated on the pins above the PiSugar battery.") }}
 
-### First Boot
+#### First Boot
 Now you should be ready to insert the SD card into the Pi and power on the device. Be sure to give it plenty of time to boot - it needs to generate encryption keys and initialize the AI and various services, which can take a while on the relatively weak Pi0. If you interrupt it, you might have to re-flash the SD card and start over.
 
 At some point roughly a minute or two after you first boot the device, the screen should turn on. We now need to plug our USB cable into the Pi0's data port, and the other end into our host device.
@@ -113,7 +114,7 @@ At some point roughly a minute or two after you first boot the device, the scree
 
 You should notice a new Ethernet interface appear on your host machine - this is because the pwny uses Ethernet-over-USB to communicate with the device.
 
-{{ image(src="1.webp", alt="alt text") }}
+{{ image(src="1.webp", alt="ip a output on the host showing the new Ethernet-over-USB interface enp0s20f0u1 up with address 10.0.0.1/24.") }}
 
 We need to give it an IP and a default route to reach the pwny. If you use `nmcli` like me, you can do that with the following commands:
 
@@ -138,10 +139,10 @@ To enable it, add a line to `/etc/pwnagotchi/config.toml` that points to your pl
 
 Now we're actually done! If you like, now is a good time to explore the pwny's web-ui (at `http://10.0.0.2:8080` - default creds are `changeme/changeme`) or the Bettercap web-ui (at `http://10.0.0.2:80` - default creds are `pwnagotchi/pwnagotchi`). Or you can simply unplug your pwny's USB and take it somewhere to start capturing handshakes.
 
-## Attacking With the Pwny
+### Attacking With the Pwny
 The project's original maintainer has an excellent [blog post](https://www.evilsocket.net/2019/02/13/Pwning-WiFi-networks-with-bettercap-and-the-PMKID-client-less-attack/) covering how to manually do what the pwny does automatically with Bettercap and how the attacks work. The short version is that, by sending association packets to a WAP, we initiate a handshake which contains a certain header value, the RSN PMKID, which hashcat can crack to retrieve the passphrase used to connect to the WAP. A more detailed explanation follows.
 
-### WiFi Handshakes
+#### WiFi Handshakes
 [Source](https://pwnagotchi.ai/intro/#wifi-handshakes-101)
 
 - Before a client connects to a WiFi network, a 4-way handshake process is required
@@ -160,7 +161,7 @@ The project's original maintainer has an excellent [blog post](https://www.evils
       - Specifically, the 256-bit PSK is derived as: `PSK = PBKDF2_SHA1(Passphrase + SSID + SSID length)`. The PSK goes through 4096 iterations of the KDF.
 
 
-### Description of the attack
+#### Description of the attack
 
 [Source](https://hashcat.net/forum/thread-7717.html)
 - Robust Security Network Information Element (RSN IE) is an optional field found in 802.11 management frames
@@ -190,7 +191,7 @@ The project's original maintainer has an excellent [blog post](https://www.evils
 
 **Note:** while the original attack used the hashcat mode 16800 or 16801, since [v6.0.0](https://hashcat.net/wiki/doku.php?id=cracking_wpawpa2) modes 22000 and 22001 are supported and 16800/16801 are deprecated. The old attack used `hccap` or `hccapx` binary file formats, whereas the new method uses ASCII files. Older references, like the Hashcat forum blog post or EvilSocket's blog post, are no longer functional.
 
-### Putting it into practice
+#### Putting it into practice
 
 Now that we understand the attack, let's look at how we can actually crack a passphrase. Take your Pwny out into the world and capture some handshakes - or if you are a hermit like me, set up a WAP you have laying around in your room.. Once reconnected to your laptop/PC, copy the handshakes over: `scp -r pi@pwnagotchi:/root/handshakes ./`
 

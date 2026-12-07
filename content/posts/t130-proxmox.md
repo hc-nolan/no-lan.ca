@@ -2,6 +2,7 @@
 date = '2023-06-19T01:24:13-04:00'
 draft = false
 title = 'Setting up Proxmox on a Dell PowerEdge T130'
+description = "Getting Proxmox VE running on a Dell PowerEdge T130 picked up on Kijiji for $100."
 +++
 
 This is a blog post about my experience getting Proxmox working on a Dell T130 I found on Kijiji for $100.
@@ -9,7 +10,7 @@ This is a blog post about my experience getting Proxmox working on a Dell T130 I
 <!--more-->
 ---
 
-## Introduction
+### Introduction
 
 The other day I picked up a Dell Poweredge T130 for $110.
 
@@ -17,7 +18,7 @@ When I bought it, there was a single 500GB HDD and it was running Windows Server
 
 I plan to move all my data over, then shuck the 14TB external drive I'm currently using and replace the 500GB drive with it. I also want to put a storage SSD in the optical drive. I don't really need it since I've got plenty of space on the boot drive, but maybe I'll use it for something that benefits from faster storage access.
 
-## Booting
+### Booting
 
 The NVMe drive was recognized immediately, and I flashed [Proxmox](https://www.proxmox.com/en/) to it, but it wouldn't boot.
 
@@ -27,13 +28,13 @@ It turns out that there is a project called [Clover Bootloader](https://github.c
 
 I then decided to flash Proxmox to the hard drive that came with the device, since I knew it was able to boot Windows. However, that too wouldn't boot, and to make matters slightly worse, I had formatted the drive by installing Proxmox, so I now no longer had the Windows installation to fall back on in the absolute worst case scenario. (I didn't have the password and I don't know if the seller had wiped the drive so I don't know if he would have given it to me anyway, but it still felt like a safety net) I even tried flashing Windows Sever to it again, but still nothing would boot.
 
-## BIOS
+### BIOS
 
 Eventually I realized that the BIOS had never been updated, it was still v1.0.1. I tried to use [Dell Repository Manager](https://www.dell.com/support/kbdoc/en-ca/000177083/support-for-dell-emc-repository-manager-drm) to create a bootable USB that would handle all the updates, but I couldn't get it to run on my laptop and didn't care to try to troubleshoot that. Instead I found the archive of all the BIOS versions, and a [forum post](https://www.dell.com/community/en/conversations/systems-management-general/dell-t330-bios-and-idrac-upgrade-path/647f8e6af4ccf8a8def4ae51#M30182) from a user in a similar situation, where a Dell employee suggested that updating from such an old version directly to one of the latest versions could cause issues, so I ended up having to update the BIOS in 7 stages. It took forever and was quite annoying.
 
 With an updated BIOS, Proxmox successfully booted off the hard drive. However, the USB with Clover still wasn't being recognized, leaving the NVMe drive unbootable still. After hours of pulling my hair out, I finally figured out the issue: the USB drive. I had been using various drives during the process of updating the BIOS and attempting to flash Proxmox and Windows Server before that. I don't know specifically why, but some of the drives I was using (which were the same brand/model) simply don't work in the server. They are pretty old so it must be some sort of compatibility issue. After flashing Clover to one of the other USBs which I knew the server recognized, I finally was able to boot into Clover with the help of a highly informative [Reddit post](https://old.reddit.com/r/homelab/comments/tcp2rz/dell_poweredge_r730_boot_from_pcie_m2_device/) detailing all the necessary steps, and in turn boot into Proxmox on the NVMe drive.
 
-## Misc
+### Misc
 
 There were a couple other minor hiccups. When I got the server, it had 16GB RAM. It took a while to track down compatible RAM, but I managed to find some and ordered 16GB as a test. They ended up sending me the wrong sticks and their support annoyed me so I found another vendor. I'm still waiting for it to come; hopefully it works.
 
