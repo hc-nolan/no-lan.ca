@@ -1,5 +1,28 @@
 {% extends "base.html" %}
 
+{% block title %}{{ config.title }} — {{ config.description }}{% endblock title %}
+{% block description %}{{ section.description | default(value=config.description) }}{% endblock description %}
+{% block og_title %}{{ config.title }}{% endblock og_title %}
+{% block og_description %}{{ section.description | default(value=config.description) }}{% endblock og_description %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ config.title | json_encode() | safe }},
+  "url": {{ config.base_url | json_encode() | safe }},
+  "description": {{ config.description | json_encode() | safe }},
+  "author": {
+    "@type": "Person",
+    "name": {{ config.author | default(value="hayden nolan") | json_encode() | safe }},
+    "url": {{ config.base_url | json_encode() | safe }},
+    "sameAs": ["https://github.com/hc-nolan"]
+  }
+}
+</script>
+{% endblock extra_head %}
+
 {% block content %}
 {{ section.content | safe }}
 
